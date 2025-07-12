@@ -11,9 +11,24 @@
 import Foundation
 import SwiftSyntax
 
-/// This does the main job of parsing a file into a structure we can analyze.
-/// It organizes the code into a tree of nodes, with any top-level code
-/// being placed into properties.
+/// `FileVisitor` is a subclass of `SyntaxVisitor` that parses a Swift source file
+/// and organizes its structure into an analyzable tree of nodes. As it walks a file's
+/// syntax tree, it collects types, functions, variables, comments, and import
+/// statements, building a hierarchical representation of the file's contents.
+///
+/// Key responsibilities include:
+/// - Tracking the root node representing the file.
+/// - Managing the currently active node to support proper nesting for types and functions.
+/// - Collecting all global comments and import statements found in the file.
+/// - Storing the raw code body and a stripped version with whitespace and comments removed.
+/// - Handling entry and exit into Swift declarations (classes, structs, enums, extensions, protocols, and functions),
+///   updating the current node as appropriate.
+/// - Extracting comments from leading trivia on relevant syntax nodes.
+/// - Providing a utility method to synthesize type nodes from common Swift declarations.
+///
+/// This visitor supports further code analysis by constructing a well-organized
+/// in-memory representation of a file's components, enabling downstream tasks
+/// like metrics collection, code review automation, or documentation generation.
 class FileVisitor: SyntaxVisitor {
     /// The top level of our tree, the file itself
     var rootNode = Node()
@@ -68,12 +83,51 @@ class FileVisitor: SyntaxVisitor {
         return .visitChildren
     }
 
-    /// Triggered on exiting an extension; moves back up the tree
+     /// Called after visiting a syntax node, specifically after finishing traversal of the node's children.
+    ///
+    /// The `visitPost(_:)` method is automatically invoked by the SwiftSyntax visitor infrastructure as the visitor
+    /// unwinds from a node. It is most commonly used to perform teardown or aggregation tasks that should occur after
+    /// a declaration's nested contents have been processed, such as restoring traversal state, updating parent/child pointers,
+    /// or finalizing metrics. In the context of `FileVisitor`, these methods are implemented to move back up the file structure
+    /// tree after processing Swift type or function declarations, ensuring the current context correctly reflects the enclosing
+    /// declaration.
+    ///
+    /// - Parameter node: The syntax node that has just been visited and whose children have already been processed.
+    ///
+    /// Typical usage involves resetting the "current" node to its parent, so further traversal continues at the correct scope.
     override func visitPost(_ node: ExtensionDeclSyntax) {
         current = current?.parent
     }
 
-    /// Triggered on entering a function
+    /// Called by the SwiftSyntax visitor infrastructure when entering a specific type of syntax node during traversal.
+    ///
+    /// The `visit(_:)` method is automatically invoked as the visitor descends the syntax tree, passing in
+    /// the node of interest before its children are visited. Within `FileVisitor`, this method is overridden
+    /// for a variety of Swift declaration nodes (such as classes, structs, enums, functions, extensions, protocols,
+    /// identifier patterns, import declarations, and source files), enabling the visitor to extract information,
+    /// update internal data structures, and control traversal for each declaration encountered.
+    ///
+    /// Responsibilities of overridden `visit(_:)` methods include:
+    /// - Creating new type, function, or variable nodes and incorporating them into the tree structure.
+    /// - Extracting and storing import statements and global comments.
+    /// - Determining attributes such as static-ness, throwing status, parameter lists, and return types for functions.
+    /// - Updating the current context as nested declarations are entered.
+    /// - Returning `.visitChildren` to indicate that the visitor should continue into the node's children.
+    ///
+    /// - Parameter node: The syntax node being entered. Its type determines which overridden `visit(_:)`
+    ///   method is called (e.g., `ClassDeclSyntax`, `StructDeclSyntax`, `FunctionDeclSyntax`).
+    /// - Returns: A `SyntaxVisitorContinueKind` value indicating whether to visit the node’s children or skip them.
+    ///
+    /// Example usage:
+    /// ```swift
+    /// override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
+    ///     // Custom logic for struct declarations
+    ///     return .visitChildren
+    /// }
+    /// ```
+    ///
+    /// Overriding `visit(_:)` methods is the primary mechanism for extracting structure from the source file
+    /// and constructing the file’s analyzable node tree.
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
         var throwingStatus = Function.ThrowingStatus.unknown
         var isStatic = false
@@ -143,12 +197,51 @@ class FileVisitor: SyntaxVisitor {
         return .visitChildren
     }
 
-    /// Triggered on exiting a protocol; moves back up the tree
+    /// Called after visiting a syntax node, specifically after finishing traversal of the node's children.
+    ///
+    /// The `visitPost(_:)` method is automatically invoked by the SwiftSyntax visitor infrastructure as the visitor
+    /// unwinds from a node. It is most commonly used to perform teardown or aggregation tasks that should occur after
+    /// a declaration's nested contents have been processed, such as restoring traversal state, updating parent/child pointers,
+    /// or finalizing metrics. In the context of `FileVisitor`, these methods are implemented to move back up the file structure
+    /// tree after processing Swift type or function declarations, ensuring the current context correctly reflects the enclosing
+    /// declaration.
+    ///
+    /// - Parameter node: The syntax node that has just been visited and whose children have already been processed.
+    ///
+    /// Typical usage involves resetting the "current" node to its parent, so further traversal continues at the correct scope.
     override func visitPost(_ node: ProtocolDeclSyntax) {
         current = current?.parent
     }
 
-    /// Triggered on entering a file
+    /// Called by the SwiftSyntax visitor infrastructure when entering a specific type of syntax node during traversal.
+    ///
+    /// The `visit(_:)` method is automatically invoked as the visitor descends the syntax tree, passing in
+    /// the node of interest before its children are visited. Within `FileVisitor`, this method is overridden
+    /// for a variety of Swift declaration nodes (such as classes, structs, enums, functions, extensions, protocols,
+    /// identifier patterns, import declarations, and source files), enabling the visitor to extract information,
+    /// update internal data structures, and control traversal for each declaration encountered.
+    ///
+    /// Responsibilities of overridden `visit(_:)` methods include:
+    /// - Creating new type, function, or variable nodes and incorporating them into the tree structure.
+    /// - Extracting and storing import statements and global comments.
+    /// - Determining attributes such as static-ness, throwing status, parameter lists, and return types for functions.
+    /// - Updating the current context as nested declarations are entered.
+    /// - Returning `.visitChildren` to indicate that the visitor should continue into the node's children.
+    ///
+    /// - Parameter node: The syntax node being entered. Its type determines which overridden `visit(_:)`
+    ///   method is called (e.g., `ClassDeclSyntax`, `StructDeclSyntax`, `FunctionDeclSyntax`).
+    /// - Returns: A `SyntaxVisitorContinueKind` value indicating whether to visit the node’s children or skip them.
+    ///
+    /// Example usage:
+    /// ```swift
+    /// override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
+    ///     // Custom logic for struct declarations
+    ///     return .visitChildren
+    /// }
+    /// ```
+    ///
+    /// Overriding `visit(_:)` methods is the primary mechanism for extracting structure from the source file
+    /// and constructing the file’s analyzable node tree.
     override func visit(_ node: SourceFileSyntax) -> SyntaxVisitorContinueKind {
         comments = comments(for: node._syntaxNode)
         body = "\(node)"
@@ -156,18 +249,67 @@ class FileVisitor: SyntaxVisitor {
         return .visitChildren
     }
 
-    /// Triggered on entering a struct
+    /// Called by the SwiftSyntax visitor infrastructure when entering a specific type of syntax node during traversal.
+    ///
+    /// The `visit(_:)` method is automatically invoked as the visitor descends the syntax tree, passing in
+    /// the node of interest before its children are visited. Within `FileVisitor`, this method is overridden
+    /// for a variety of Swift declaration nodes (such as classes, structs, enums, functions, extensions, protocols,
+    /// identifier patterns, import declarations, and source files), enabling the visitor to extract information,
+    /// update internal data structures, and control traversal for each declaration encountered.
+    ///
+    /// Responsibilities of overridden `visit(_:)` methods include:
+    /// - Creating new type, function, or variable nodes and incorporating them into the tree structure.
+    /// - Extracting and storing import statements and global comments.
+    /// - Determining attributes such as static-ness, throwing status, parameter lists, and return types for functions.
+    /// - Updating the current context as nested declarations are entered.
+    /// - Returning `.visitChildren` to indicate that the visitor should continue into the node's children.
+    ///
+    /// - Parameter node: The syntax node being entered. Its type determines which overridden `visit(_:)`
+    ///   method is called (e.g., `ClassDeclSyntax`, `StructDeclSyntax`, `FunctionDeclSyntax`).
+    /// - Returns: A `SyntaxVisitorContinueKind` value indicating whether to visit the node’s children or skip them.
+    ///
+    /// Example usage:
+    /// ```swift
+    /// override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
+    ///     // Custom logic for struct declarations
+    ///     return .visitChildren
+    /// }
+    /// ```
+    ///
+    /// Overriding `visit(_:)` methods is the primary mechanism for extracting structure from the source file
+    /// and constructing the file’s analyzable node tree.
     override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
         create(.struct, from: node)
         return .visitChildren
     }
 
-    /// Triggered on exiting a struct; moves back up the tree
+    /// Called after visiting a syntax node, specifically after finishing traversal of the node's children.
+    ///
+    /// The `visitPost(_:)` method is automatically invoked by the SwiftSyntax visitor infrastructure as the visitor
+    /// unwinds from a node. It is most commonly used to perform teardown or aggregation tasks that should occur after
+    /// a declaration's nested contents have been processed, such as restoring traversal state, updating parent/child pointers,
+    /// or finalizing metrics. In the context of `FileVisitor`, these methods are implemented to move back up the file structure
+    /// tree after processing Swift type or function declarations, ensuring the current context correctly reflects the enclosing
+    /// declaration.
+    ///
+    /// - Parameter node: The syntax node that has just been visited and whose children have already been processed.
+    ///
+    /// Typical usage involves resetting the "current" node to its parent, so further traversal continues at the correct scope.
     override func visitPost(_ node: StructDeclSyntax) {
         current = current?.parent
     }
 
-    /// Converts trivia to comments
+    /// Converts a single `TriviaPiece` (from SwiftSyntax's trivia model) into a `Comment` object if the trivia
+    /// represents a Swift comment, or returns `nil` otherwise.
+    ///
+    /// This method checks the kind of the supplied trivia piece. If the trivia is a line comment (`// ...`)
+    /// or block comment (`/* ... */`), it creates a `Comment` of type `.regular`. If the trivia is a
+    /// documentation line (`/// ...`) or documentation block comment (`/** ... */`), it creates a `Comment`
+    /// of type `.documentation`. Any other trivia (such as whitespace, newlines, or other non-comment trivia)
+    /// is ignored and results in `nil`.
+    ///
+    /// - Parameter trivia: A `TriviaPiece` instance representing a single element of trivia (such as a comment, whitespace, or newline).
+    /// - Returns: A `Comment` object if the trivia represents a regular or documentation comment, or `nil` for other trivia types.
     func extractComments(from trivia: TriviaPiece) -> Comment? {
         switch trivia {
         case .lineComment(let text), .blockComment(let text):
@@ -179,7 +321,21 @@ class FileVisitor: SyntaxVisitor {
         }
     }
 
-    /// Used for creating classes, structs, extensions, protocols, and structs
+    /// Synthesizes a type node from a Swift declaration node and adds it to the file's hierarchical structure.
+    ///
+    /// This method creates a new `Type` node (representing a class, struct, enum, extension, or protocol)
+    /// from the supplied `CommonSyntax` declaration node and attaches it as a child of the current node
+    /// in the syntax tree. The new node is initialized with:
+    /// - The source code body for the declaration.
+    /// - An (optional) stripped version of the body, with comments and whitespace removed (currently disabled for performance).
+    /// - The type name and inheritance/protocol conformances.
+    /// - Any leading comments found on the declaration.
+    ///
+    /// After creation, the new type node becomes the current node for further traversal.
+    ///
+    /// - Parameters:
+    ///   - type: The kind of declaration being parsed (class, struct, enum, extension, or protocol).
+    ///   - node: The syntax node describing the declaration, conforming to `CommonSyntax`.
     func create(_ type: Type.ObjectType, from node: CommonSyntax) {
         let nodeBody = "\(node)"
 
@@ -214,8 +370,17 @@ class FileVisitor: SyntaxVisitor {
         current = newObject
     }
 
-    /// Reads all leading trivia for a node, discards everything that isn't a comment, then
-    /// sends back an array of what's left.
+    /// Extracts all comment trivia attached to the leading edge of a given Swift syntax node.
+    ///
+    /// This method examines the provided syntax node's leading trivia and gathers any comments present,
+    /// including both regular comments (line and block comments) and documentation comments
+    /// (doc line and block comments). Non-comment trivia (such as whitespace or newlines) is ignored.
+    /// Each comment is converted into a `Comment` instance, preserving its type and text content,
+    /// and all found comments are returned as an array.
+    ///
+    /// - Parameter node: The Swift syntax node whose leading trivia should be scanned for comments.
+    /// - Returns: An array of `Comment` objects, each representing a comment found in the node's leading trivia.
+    ///   The array will be empty if no comments are present.
     func comments(for node: Syntax) -> [Comment] {
         var comments = [Comment]()
 
@@ -227,7 +392,19 @@ class FileVisitor: SyntaxVisitor {
     }
 }
 
-/// The handful of common things we use across types
+/// `CommonSyntax` is a protocol that abstracts the shared interface among several Swift syntax node types
+/// representing type declarations, including classes, structs, enums, protocols, and extensions.
+/// It ensures that conforming syntax nodes expose common properties and methods needed for structured analysis,
+/// such as retrieving the inheritance clause, a displayable name, and the ability to access or modify leading trivia.
+/// 
+/// Conforming types must provide:
+/// - `inheritanceClause`: The type's inheritance or protocol conformance details, if any.
+/// - `name`: The identifier or descriptive name of the type declaration.
+/// - `leadingTrivia`: Access to the trivia (such as comments or whitespace) that precedes the declaration.
+/// - `withoutTrivia()`: A method returning a version of the node stripped of any attached trivia.
+/// 
+/// This protocol allows utility code and visitors to work generically with various declaration nodes,
+/// making it easier to synthesize hierarchical representations and extract shared metadata during source analysis.
 protocol CommonSyntax: SyntaxProtocol {
     var inheritanceClause: SwiftSyntax.TypeInheritanceClauseSyntax? { get set }
     var name: String { get }
@@ -235,27 +412,162 @@ protocol CommonSyntax: SyntaxProtocol {
     func withoutTrivia() -> Self
 }
 
-/// Returns the class's identifier text as its name
+/// `ClassDeclSyntax` represents a class declaration in Swift source code.
+///
+/// A class declaration defines a reference type that encapsulates related properties, methods,
+/// and other functionality, supporting inheritance, initializers, computed properties, methods,
+/// and protocol conformances. This syntax node describes the complete source representation
+/// of a class, including its identifier, inheritance clause, member block, attributes, modifiers,
+/// generic parameters, and any associated trivia (such as comments or whitespace).
+///
+/// Example Swift code represented by this syntax node:
+/// ```swift
+/// class Vehicle: CustomStringConvertible {
+///     var speed: Double
+///     func drive() { /* ... */ }
+/// }
+/// ```
+///
+/// Key properties include:
+/// - `identifier`: The name of the class.
+/// - `inheritanceClause`: Protocols or types that the class inherits from or conforms to.
+/// - `members`: The list of properties, methods, initializers, and nested types declared within the class.
+/// - `modifiers`: Declaration modifiers applied to the class (e.g., `public`, `final`, `open`).
+/// - `attributes`: Attributes attached to the class declaration.
+/// - `genericParameterClause`: Any generic parameters specified for the class.
+/// - `genericWhereClause`: Any generic requirements specified with a `where` clause.
+/// - `leadingTrivia` / `trailingTrivia`: Associated comments or whitespace.
+///
+/// This node is frequently used in source analysis, code generation, syntax transformations,
+/// and tools that process or inspect the structure of Swift class declarations.
 extension ClassDeclSyntax: CommonSyntax {
     var name: String { identifier.text }
 }
 
-/// Returns the enum's identifier text as its name
+/// `EnumDeclSyntax` represents an enumeration (enum) declaration in Swift source code.
+///
+/// An enum declaration defines a type that consists of a group of related values and enables type-safe manipulation
+/// of those values within Swift programs. Enum cases can represent different possible states, options, or categories,
+/// and enums can include associated values, raw values, methods, initializers, protocol conformances, and nested types.
+/// This syntax node captures the complete source representation of an enum, including its identifier, inheritance clause,
+/// member block, attached attributes, modifiers, generic parameters, and any associated trivia (such as comments or whitespace).
+///
+/// Example Swift code represented by this syntax node:
+/// ```swift
+/// enum Direction: String, Codable {
+///     case north
+///     case south
+///     case east
+///     case west
+/// }
+/// ```
+///
+/// Key properties include:
+/// - `identifier`: The name of the enumeration.
+/// - `inheritanceClause`: Protocols or types that the enum conforms to.
+/// - `members`: The list of cases, computed properties, methods, initializers, nested types, and other declarations inside the enum.
+/// - `modifiers`: Declaration modifiers applied to the enum (e.g., `public`, `private`, `indirect`).
+/// - `attributes`: Attributes attached to the enum declaration.
+/// - `genericParameters`: Any generic parameters specified for the enum.
+/// - `genericWhereClause`: Any generic requirements specified with a `where` clause.
+/// - `leadingTrivia` / `trailingTrivia`: Associated comments or whitespace.
+///
+/// This node is frequently used in source analysis, code generation, syntax transformations, and tooling
+/// that processes or inspects the structure of Swift enumeration declarations.
 extension EnumDeclSyntax: CommonSyntax {
     var name: String { identifier.text }
 }
 
-/// Returns the struct's identifier text as its name
+/// `StructDeclSyntax` represents a struct declaration in Swift source code.
+///
+/// A struct declaration defines a value type that encapsulates related properties and behaviors.
+/// Structs can have stored properties, computed properties, methods, initializers, conformances to protocols,
+/// and can be generic. This syntax node describes the entire struct declaration including its identifier,
+/// inheritance information (protocol conformances), member block, modifiers (such as access control), attributes,
+/// generic parameters, and surrounding trivia (such as comments or whitespace).
+///
+/// Example Swift code represented by this syntax node:
+/// ```swift
+/// struct Point: Equatable, Codable {
+///     var x: Double
+///     var y: Double
+/// }
+/// ```
+///
+/// Key properties include:
+/// - `identifier`: The name of the struct.
+/// - `inheritanceClause`: Any protocols the struct conforms to.
+/// - `members`: The list of properties, methods, initializers, and nested types declared within the struct.
+/// - `modifiers`: Declaration modifiers applied to the struct (e.g., `public`, `private`).
+/// - `attributes`: Attributes attached to the struct declaration.
+/// - `genericParameterClause`: Any generic parameters specified for the struct.
+/// - `genericWhereClause`: Any generic requirements specified with a `where` clause.
+/// - `leadingTrivia` / `trailingTrivia`: Associated comments or whitespace.
+///
+/// This node is commonly used for source analysis, code generation, syntactic transformations, and
+/// tooling related to Swift struct declarations.
 extension StructDeclSyntax: CommonSyntax {
     var name: String { identifier.text }
 }
 
-/// Returns the protocol's identifier text as its name
+/// `ProtocolDeclSyntax` represents a protocol declaration in Swift source code.
+///
+/// A protocol declaration defines a blueprint of methods, properties, and other requirements
+/// that suit a particular task or piece of functionality. Types can adopt protocols to provide
+/// concrete implementations of those requirements. This syntax node encompasses the protocol's
+/// identifier, inheritance information (protocol conformances), associated type requirements,
+/// member declarations, any attached attributes, modifiers (such as access control), and the
+/// surrounding trivia (like comments or whitespace).
+///
+/// Example Swift code represented by this syntax node:
+/// ```swift
+/// protocol Drawable: CustomStringConvertible, Equatable {
+///     func draw()
+/// }
+/// ```
+///
+/// Key properties include:
+/// - `identifier`: The name of the protocol.
+/// - `inheritanceClause`: Any protocols the protocol inherits from.
+/// - `members`: The list of properties, methods, initializers, and associated types defined within the protocol.
+/// - `modifiers`: Declaration modifiers applied to the protocol (e.g., `public`, `private`).
+/// - `attributes`: Attributes attached to the protocol declaration.
+/// - `genericWhereClause`: Any generic requirements specified with a `where` clause.
+/// - `leadingTrivia` / `trailingTrivia`: Associated comments or whitespace.
+///
+/// This node is used for source analysis tasks, syntactic transformations, code navigation, and
+/// tooling related to Swift protocol declarations.
 extension ProtocolDeclSyntax: CommonSyntax {
     var name: String { identifier.text }
 }
 
-/// Returns the extension's identifier text as its name
+/// `ExtensionDeclSyntax` represents an extension declaration in Swift source code.
+/// 
+/// Extension declarations allow you to extend the behavior of existing types—such as
+/// adding new methods, computed properties, subscripts, initializers, or protocol conformances.
+/// 
+/// This syntax node provides access to the extended type, any generic constraints, inheritance
+/// clauses, declaration modifiers (e.g., `public`, `private`), member declarations contained
+/// within the extension body, and associated trivia (such as comments and whitespace).
+///
+/// Example Swift code represented by this syntax node:
+/// ```swift
+/// extension MyStruct: CustomStringConvertible {
+///     var description: String { "..." }
+/// }
+/// ```
+///
+/// Key properties include:
+/// - `extendedType`: The type being extended.
+/// - `inheritanceClause`: Protocols or types the extension declares conformance to.
+/// - `members`: The member declarations inside the extension.
+/// - `modifiers`: Any declaration modifiers applied to the extension.
+/// - `genericWhereClause`: Generic requirements expressed with `where`.
+/// - `attributes`: Any attributes attached to the extension.
+/// - `leadingTrivia` / `trailingTrivia`: Associated comments or whitespace.
+///
+/// This node is used during source analysis, code transformations, and tooling that inspects
+/// or modifies the structure of Swift extensions at the syntax level.
 extension ExtensionDeclSyntax: CommonSyntax {
     var name: String { "\(extendedType)" }
 }

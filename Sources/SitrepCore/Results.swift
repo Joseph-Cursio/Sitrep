@@ -10,6 +10,32 @@
 
 import Foundation
 
+/// A structure that encapsulates the results of scanning and analyzing Swift source files within a project.
+/// 
+/// This type collects and organizes metadata about the files, types, and other elements found during the scan,
+/// enabling summary statistics and further processing.
+/// 
+/// - Properties:
+///   - files: An array containing all the `File` objects detected by this scan.
+///   - classes: An array containing all the classes detected across all scanned files as `Type` objects.
+///   - structs: An array containing all the structs detected across all scanned files as `Type` objects.
+///   - enums: An array containing all the enums detected across all scanned files as `Type` objects.
+///   - protocols: An array containing all the protocols detected across all scanned files as `Type` objects.
+///   - extensions: An array containing all the extensions detected across all scanned files as `Type` objects.
+///   - imports: An `NSCountedSet` containing all the import statements detected, along with their frequency.
+///   - totalCode: A concatenated string containing all source code from all files scanned.
+///   - totalStrippedCode: A concatenated string containing all source code from all files, with comments and whitespace removed.
+///   - longestFileLength: The number of lines in the longest file scanned.
+///   - longestFile: The `File` object representing the longest file scanned, if any.
+///   - longestTypeLength: The number of lines in the longest type declaration found across all files.
+///   - longestType: The `Type` object representing the longest type declaration found, if any.
+///   - functionCount: The total number of functions detected across all files.
+///   - documentedFunctionCount: The total number of functions detected that are preceded by documentation comments.
+///   - totalLinesOfCode: The total number of lines of code scanned across all files (computed from `totalCode`).
+///   - totalStrippedLinesOfCode: The total number of non-comment, non-whitespace lines of code scanned across all files (computed from `totalStrippedCode`).
+///   - uiKitViewCount: The number of classes that directly inherit from `UIView`.
+///   - uiKitViewControllerCount: The number of classes that directly inherit from `UIViewController`.
+///   - swiftUIViewCount: The number of structs that conform to the `View` protocol (typically representing SwiftUI views).
 public struct Results {
     /// All the files detected by this scan
     var files: [File]

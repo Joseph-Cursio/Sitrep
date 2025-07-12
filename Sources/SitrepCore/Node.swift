@@ -10,7 +10,22 @@
 
 import Foundation
 
-/// The root class for the types we can scan in code
+/// `Node` is the root class for all entities that can be scanned in code analysis.
+/// It provides a common interface for storing collections of variables, types, functions,
+/// and enum cases, as well as maintaining a reference to its parent node to represent
+/// a hierarchical structure of code elements.
+///
+/// - Properties:
+///   - parent: A weak reference to the parent `Node`, allowing navigation up the node tree.
+///   - variables: An array containing the names of all variables defined within this node.
+///   - types: An array of `Type` instances representing all types defined inside this node.
+///   - functions: An array of `Function` instances representing all methods defined inside this node.
+///   - cases: An array containing the names of all enum cases defined within this node.
+///
+/// `Node` conforms to `Encodable`, allowing its contents to be encoded for serialization,
+/// debugging, or export purposes.
+///
+/// Subclasses of `Node` can represent more specific code constructs and extend the functionality.
 class Node: Encodable {
     /// The keys we need to write for debug output
     private enum CodingKeys: CodingKey {

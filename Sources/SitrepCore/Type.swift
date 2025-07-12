@@ -1,3 +1,14 @@
+/// Returns the top-most supertype in the inheritance chain of this type, if any.
+///
+/// This property traverses the `inheritance` list to locate the ultimate ancestor (the "top" type)
+/// for the current type. For example, if the current type inherits from several protocols or classes,
+/// this property resolves and returns the most ancestral parent type's name. If the type does not
+/// inherit from any other type, or if there is no clear supertype, this property returns `nil`.
+///
+/// - Note: This property is useful for examining class hierarchies, identifying base types,
+///         or generating documentation that represents type relationships.
+///
+/// - Returns: The name of the top-most ancestor type as a `String`, or `nil` if none exists.
 //
 // Type.swift
 // Part of Sitrep, a tool for analyzing Swift projects.
@@ -50,7 +61,14 @@ class Type: Node {
         self.strippedBody = body.removingDuplicateLineBreaks()
     }
 
-    /// Encodes the type, so we can produce debug output
+    /// Encodes the properties of this `Type` instance into the given encoder.
+    ///
+    /// This method first calls `super.encode(to:)` to encode any properties from the superclass (`Node`),
+    /// then encodes the `name`, `type`, `inheritance`, `comments`, `body`, and `strippedBody` properties
+    /// into the provided keyed encoding container using the keys defined in `CodingKeys`.
+    ///
+    /// - Parameter encoder: The encoder to write data to.
+    /// - Throws: An error if any values cannot be encoded, or if encoding fails.
     override func encode(to encoder: Encoder) throws {
         try super.encode(to: encoder)
 

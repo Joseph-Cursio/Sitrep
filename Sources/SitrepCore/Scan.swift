@@ -11,7 +11,24 @@
 import Foundation
 import ArgumentParser
 
-/// The main app struct, which figures out what to scan, performs the scan, collates the result, and displays it
+/// `Scan` is the main structure responsible for orchestrating project analysis in Sitrep.
+///
+/// This structure encapsulates the scanning process, including file discovery, parsing, result collation,
+/// and formatted report generation. It operates on a given root directory URL, scanning for Swift source files,
+/// analyzing their structure, and producing textual or JSON summaries of key statistics and code metrics.
+///
+/**
+ Responsibilities:
+ - Discover all Swift files within a directory tree, respecting configured exclusions.
+ - Parse each file to extract type, import, and structure information.
+ - Aggregate statistics such as counts of structs, classes, enums, protocols, and extensions.
+ - Identify metrics like the longest file and type, total lines of code, and source lines of code.
+ - Produce reports summarizing these findings in either plain text or JSON formats.
+ 
+ Usage:
+ Initialize a `Scan` instance with a project root URL, then call `run()` to perform a scan and generate a report.
+ The process can be customized with output format and configuration options.
+ */
 public struct Scan {
     /// The URL that was scanned in this run
     let rootURL: URL
@@ -41,7 +58,21 @@ public struct Scan {
         self.rootURL = rootURL
     }
 
-    /// Performs the whole app run: scanning files, collating results, then optionally printing a report
+    /// Performs a full analysis of the project at the root URL.
+    ///
+    /// This method orchestrates the complete scan process for the Swift project located at the provided `rootURL`. It discovers Swift files, parses them to extract structural information, aggregates relevant statistics, and optionally generates a formatted report in either plain text or JSON.
+    ///
+    /// - Parameters:
+    ///   - creatingReport: A Boolean value indicating whether to generate and print a report after scanning.
+    ///   - reportType: The desired output format for the report (`.text` or `.json`). Defaults to `.text`.
+    ///   - configuration: A `Configuration` instance specifying any custom scanning parameters such as excluded paths. Defaults to the standard configuration.
+    /// - Returns: A tuple containing the aggregated `Results`, the list of detected file URLs, and any file URLs that could not be parsed successfully.
+    ///
+    /// The process includes:
+    /// - Discovering all Swift files under the root URL, respecting exclusion settings.
+    /// - Parsing each file to extract type, structure, and import details.
+    /// - Aggregating results, including type counts and line metrics.
+    /// - Generating and printing the report if `creatingReport` is `true`.
     @discardableResult
     public func run(creatingReport: Bool = true,
                     reportType: ReportType = .text,
@@ -64,6 +95,13 @@ public struct Scan {
         return (results, detectedFiles, failures)
     }
 
+    /// Discovers all Swift source files within the project directory tree, optionally excluding specified paths.
+    ///
+    /// This method recursively enumerates all files under the `rootURL` directory, filtering for files with a `.swift` extension.
+    /// Paths listed in the `excludedPath` array are omitted from the search. Only regular files (not directories) are included.
+    ///
+    /// - Parameter excludedPath: An array of directory paths to exclude from scanning. Each string should represent a path relative to the root directory.
+    /// - Returns: An array of URLs corresponding to the detected Swift source files that are not excluded.
     public func detectFiles(excludedPath: [String] = []) -> [URL] {
         let fileManager = FileManager.default
         let enumerator = fileManager.enumerator(at: rootURL, includingPropertiesForKeys: nil)
@@ -87,6 +125,16 @@ public struct Scan {
         return detectedFiles
     }
 
+    /// Attempts to parse the provided list of Swift source files into `File` instances.
+    ///
+    /// This method iterates over the supplied array of file URLs, attempting to initialize a `File` object for each.
+    /// Successfully parsed files are collected in the returned `successful` array, while any files that could not be
+    /// parsed (due to errors such as file corruption or invalid Swift source) are added to the `failures` array.
+    ///
+    /// - Parameter files: An array of `URL` objects pointing to Swift source files to be parsed.
+    /// - Returns: A tuple containing two arrays:
+    ///   - `successful`: The list of successfully parsed `File` objects.
+    ///   - `failures`: The list of file URLs that could not be parsed.
     public func parse(files: [URL]) -> (successful: [File], failures: [URL]) {
         var scannedFiles = [File]()
         var failures = [URL]()
