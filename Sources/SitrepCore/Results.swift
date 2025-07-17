@@ -17,18 +17,18 @@ import Foundation
 /// 
 /// - Properties:
 ///   - files: An array containing all the `VisitedFile` objects detected by this scan.
-///   - classes: An array containing all the classes detected across all scanned files as `Type` objects.
-///   - structs: An array containing all the structs detected across all scanned files as `Type` objects.
-///   - enums: An array containing all the enums detected across all scanned files as `Type` objects.
-///   - protocols: An array containing all the protocols detected across all scanned files as `Type` objects.
-///   - extensions: An array containing all the extensions detected across all scanned files as `Type` objects.
+///   - classes: An array containing all the classes detected across all scanned files as `SwiftSourceType` objects.
+///   - structs: An array containing all the structs detected across all scanned files as `SwiftSourceType` objects.
+///   - enums: An array containing all the enums detected across all scanned files as `SwiftSourceType` objects.
+///   - protocols: An array containing all the protocols detected across all scanned files as `SwiftSourceType` objects.
+///   - extensions: An array containing all the extensions detected across all scanned files as `SwiftSourceType` objects.
 ///   - imports: An `NSCountedSet` containing all the import statements detected, along with their frequency.
 ///   - totalCode: A concatenated string containing all source code from all files scanned.
 ///   - totalStrippedCode: A concatenated string containing all source code from all files, with comments and whitespace removed.
 ///   - longestFileLength: The number of lines in the longest file scanned.
 ///   - longestFile: The `VisitedFile` object representing the longest file scanned, if any.
 ///   - longestTypeLength: The number of lines in the longest type declaration found across all files.
-///   - longestType: The `Type` object representing the longest type declaration found, if any.
+///   - longestType: The `SwiftSourceType` object representing the longest type declaration found, if any.
 ///   - functionCount: The total number of functions detected across all files.
 ///   - documentedFunctionCount: The total number of functions detected that are preceded by documentation comments.
 ///   - totalLinesOfCode: The total number of lines of code scanned across all files (computed from `totalCode`).
@@ -41,19 +41,19 @@ public struct Results {
     var files: [VisitedFile]
 
     /// All the classes detected across all files
-    var classes = [Type]()
+    var classes = [SwiftSourceType]()
 
     /// All the structs detected across all files
-    var structs = [Type]()
+    var structs = [SwiftSourceType]()
 
     /// All the enums detected across all files
-    var enums = [Type]()
+    var enums = [SwiftSourceType]()
 
     /// All the protocols detected across all files
-    var protocols = [Type]()
+    var protocols = [SwiftSourceType]()
 
     /// All the extensions detected across all files
-    var extensions = [Type]()
+    var extensions = [SwiftSourceType]()
 
     /// All the imports detected across all files, stored with frequency
     var imports = NSCountedSet()
@@ -73,8 +73,8 @@ public struct Results {
     /// The nmber of lines in the longest type
     var longestTypeLength = 0
 
-    /// The Type object storing the longest file that was scanned
-    var longestType: Type?
+    /// The SwiftSourceType object storing the longest file that was scanned
+    var longestType: SwiftSourceType?
 
     /// A count of how many functions were detected
     var functionCount = 0

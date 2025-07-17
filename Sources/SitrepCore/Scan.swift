@@ -154,7 +154,7 @@ public struct Scan {
         var results = Results(files: scannedFiles)
 
         var allTypesAndLength = [String: Int]()
-        var allTypesByName = [String: Type]()
+        var allTypesByName = [String: SwiftSourceType]()
 
         for file in scannedFiles {
             // order all our types by what they are

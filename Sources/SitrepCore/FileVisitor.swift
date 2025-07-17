@@ -323,7 +323,7 @@ class FileVisitor: SyntaxVisitor {
 
     /// Synthesizes a type node from a Swift declaration node and adds it to the file's hierarchical structure.
     ///
-    /// This method creates a new `Type` node (representing a class, struct, enum, extension, or protocol)
+    /// This method creates a new `SwiftSourceType` node (representing a class, struct, enum, extension, or protocol)
     /// from the supplied `CommonSyntax` declaration node and attaches it as a child of the current node
     /// in the syntax tree. The new node is initialized with:
     /// - The source code body for the declaration.
@@ -336,7 +336,7 @@ class FileVisitor: SyntaxVisitor {
     /// - Parameters:
     ///   - type: The kind of declaration being parsed (class, struct, enum, extension, or protocol).
     ///   - node: The syntax node describing the declaration, conforming to `CommonSyntax`.
-    func create(_ type: Type.ObjectType, from node: CommonSyntax) {
+    func create(_ type: SwiftSourceType.ObjectType, from node: CommonSyntax) {
         let nodeBody = "\(node)"
 
         // THIS CODE IS DISABLED RIGHT NOW.
@@ -363,7 +363,7 @@ class FileVisitor: SyntaxVisitor {
         let name = node.name
             .trimmingCharacters(in: .whitespaces)
 
-        let newObject = Type(type: type, name: name, inheritance: inheritanceClause, comments: comments(for: node._syntaxNode), body: nodeBody, strippedBody: nodeBodyStripped)
+        let newObject = SwiftSourceType(type: type, name: name, inheritance: inheritanceClause, comments: comments(for: node._syntaxNode), body: nodeBody, strippedBody: nodeBodyStripped)
 
         newObject.parent = current
         current?.types.append(newObject)

@@ -10,7 +10,7 @@
 ///
 /// - Returns: The name of the top-most ancestor type as a `String`, or `nil` if none exists.
 //
-// Type.swift
+// SwiftSourceType.swift
 // Part of Sitrep, a tool for analyzing Swift projects.
 //
 // Copyright (c) 2020 Hacking with Swift
@@ -22,7 +22,7 @@
 import Foundation
 
 /// One data type from our code, with a very loose definition of "type"
-class Type: Node {
+class SwiftSourceType: Node {
     /// All the data we want to be able to write out for debugging purposes
     private enum CodingKeys: CodingKey {
         case name, type, inheritance, comments, body, strippedBody
@@ -51,7 +51,7 @@ class Type: Node {
     /// The source code for this type, minus empty lines and comments
     let strippedBody: String
 
-    /// Creates an instance of Type
+    /// Creates an instance of SwiftSourceType
     init(type: ObjectType, name: String, inheritance: [String], comments: [Comment], body: String, strippedBody: String) {
         self.type = type
         self.name = name
@@ -61,7 +61,7 @@ class Type: Node {
         self.strippedBody = body.removingDuplicateLineBreaks()
     }
 
-    /// Encodes the properties of this `Type` instance into the given encoder.
+    /// Encodes the properties of this `SwiftSourceType` instance into the given encoder.
     ///
     /// This method first calls `super.encode(to:)` to encode any properties from the superclass (`Node`),
     /// then encodes the `name`, `type`, `inheritance`, `comments`, `body`, and `strippedBody` properties
