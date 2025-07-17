@@ -1,5 +1,5 @@
 //
-// Function.swift
+// SwiftSourceFunction.swift
 // Part of Sitrep, a tool for analyzing Swift projects.
 //
 // Copyright (c) 2020 Hacking with Swift
@@ -12,7 +12,7 @@ import Foundation
 
 /// Represents a function or method in parsed Swift source code.
 ///
-/// The `Function` class describes a single function or method declaration,
+/// The `SwiftSourceFunction` class describes a single function or method declaration,
 /// including its name, parameters, static-ness, throwing status, and return type.
 /// It also provides encoding support for debug output.
 ///
@@ -27,9 +27,9 @@ import Foundation
 ///   - ThrowingStatus: Enum that describes whether a function is non-throwing, throws, rethrows, or is unknown.
 ///
 /// - Usage:
-///   Use `Function` to represent individual function or method declarations discovered during source analysis.
+///   Use `SwiftSourceFunction` to represent individual function or method declarations discovered during source analysis.
 ///   Properties can be accessed to inspect individual aspects of a function's declaration.
-class Function: Node {
+class SwiftSourceFunction: Node {
 
     /// Describes the error propagation behavior of a function or method.
     ///
@@ -46,9 +46,9 @@ class Function: Node {
         case none, `throws`, `rethrows`, unknown
     }
 
-    /// Lists the property keys used when encoding the `Function` instance for debug output.
+    /// Lists the property keys used when encoding the `SwiftSourceFunction` instance for debug output.
     ///
-    /// This enumeration defines the set of keys corresponding to the properties of `Function`
+    /// This enumeration defines the set of keys corresponding to the properties of `SwiftSourceFunction`
     /// that are included in the encoded output. Each case represents a property that is serialized,
     /// and is used by the `encode(to:)` method to map the property values to their respective keys
     /// in the encoding container.
@@ -78,7 +78,7 @@ class Function: Node {
     /// The data type returned by the function
     let returnType: String
 
-    /// Initializes a new `Function` instance with the given properties.
+    /// Initializes a new `SwiftSourceFunction` instance with the given properties.
     ///
     /// - Parameters:
     ///   - name: The name of the function or method.
@@ -87,7 +87,7 @@ class Function: Node {
     ///   - throwingStatus: The throwing status of the function (`none`, `throws`, `rethrows`, or `unknown`).
     ///   - returnType: The return type of the function as a string.
     ///
-    /// - Returns: An initialized `Function` instance representing the specified function or method.
+    /// - Returns: An initialized `SwiftSourceFunction` instance representing the specified function or method.
     init(name: String, parameters: [String], isStatic: Bool, throwingStatus: ThrowingStatus, returnType: String) {
         self.name = name
         self.parameters = parameters
@@ -96,10 +96,10 @@ class Function: Node {
         self.returnType = returnType
     }
 
-    /// Encodes the properties of the `Function` instance into the provided encoder.
+    /// Encodes the properties of the `SwiftSourceFunction` instance into the provided encoder.
     ///
     /// This method first calls the superclass's `encode(to:)` implementation to ensure any inherited
-    /// properties are also encoded. Then, it encodes the `Function`-specific properties (`name`, `parameters`,
+    /// properties are also encoded. Then, it encodes the `SwiftSourceFunction`-specific properties (`name`, `parameters`,
     /// `isStatic`, `throwingStatus`, and `returnType`) into the encoder using a keyed container.
     ///
     /// - Parameter encoder: The encoder to encode data into.

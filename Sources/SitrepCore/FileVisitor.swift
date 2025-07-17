@@ -129,7 +129,7 @@ class FileVisitor: SyntaxVisitor {
     /// Overriding `visit(_:)` methods is the primary mechanism for extracting structure from the source file
     /// and constructing the file’s analyzable node tree.
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-        var throwingStatus = Function.ThrowingStatus.unknown
+        var throwingStatus = SwiftSourceFunction.ThrowingStatus.unknown
         var isStatic = false
         var returnType = ""
 
@@ -146,7 +146,7 @@ class FileVisitor: SyntaxVisitor {
 
         // Copy in the throwing status
         if let throwsKeyword = node.signature.throwsOrRethrowsKeyword {
-            if let throwsOrRethrows = Function.ThrowingStatus(rawValue: throwsKeyword.text) {
+            if let throwsOrRethrows = SwiftSourceFunction.ThrowingStatus(rawValue: throwsKeyword.text) {
                 throwingStatus = throwsOrRethrows
             }
         } else {
@@ -163,7 +163,7 @@ class FileVisitor: SyntaxVisitor {
             returnType = "\(nodeReturnType)"
         }
 
-        let newObject = Function(name: name, parameters: parameters, isStatic: isStatic, throwingStatus: throwingStatus, returnType: returnType)
+        let newObject = SwiftSourceFunction(name: name, parameters: parameters, isStatic: isStatic, throwingStatus: throwingStatus, returnType: returnType)
 
         // Move one level deeper in our tree
         newObject.parent = current

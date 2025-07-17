@@ -19,7 +19,7 @@ import Foundation
 ///   - parent: A weak reference to the parent `Node`, allowing navigation up the node tree.
 ///   - variables: An array containing the names of all variables defined within this node.
 ///   - types: An array of `SwiftSourceType` instances representing all types defined inside this node.
-///   - functions: An array of `Function` instances representing all methods defined inside this node.
+///   - functions: An array of `SwiftSourceFunction` instances representing all methods defined inside this node.
 ///   - cases: An array containing the names of all enum cases defined within this node.
 ///
 /// `Node` conforms to `Encodable`, allowing its contents to be encoded for serialization,
@@ -42,7 +42,7 @@ class Node: Encodable {
     var types = [SwiftSourceType]()
 
     /// All the methods defined inside this node
-    var functions = [Function]()
+    var functions = [SwiftSourceFunction]()
 
     /// All the enum cases defined inside this node
     var cases = [String]()
