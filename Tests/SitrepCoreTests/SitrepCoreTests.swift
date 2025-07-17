@@ -109,8 +109,8 @@ final class SitrepCoreTests: XCTestCase {
             XCTAssertEqual(testObject.name, "Direction")
             XCTAssertEqual(testObject.inheritance.first, "CaseIterable")
             XCTAssertEqual(testObject.inheritance.count, 1)
-            XCTAssertEqual(testObject.cases.count, 4)
-            XCTAssertEqual(testObject.cases.first, "north")
+            XCTAssertEqual(testObject.swiftSourceEnumCases.count, 4)
+            XCTAssertEqual(testObject.swiftSourceEnumCases.first, "north")
         } else {
             XCTFail("Failed to read the test object.")
         }
@@ -320,7 +320,7 @@ final class SitrepCoreTests: XCTestCase {
     /// 2. Parses the file into a `VisitedFile` instance representing the Swift source.
     /// 3. Calls `debugPrint()` on the `VisitedFile` instance to generate a JSON representation of the parsed file.
     ///
-    /// 4. Asserts that the resulting JSON string is exactly 2201 characters long.
+    /// 4. Asserts that the resulting JSON string is exactly 2305 characters long.
     /// jdc says the character count changed because I've renamed some variables
     ///
     /// The test will fail if the encoded JSON string does not match the expected character count,
@@ -329,7 +329,7 @@ final class SitrepCoreTests: XCTestCase {
         let input = try getInput("class.swift")
         let file = try VisitedFile(url: input)
         let json = try file.debugPrint()
-        XCTAssertEqual(json.count, 2201)
+        XCTAssertEqual(json.count, 2305)
     }
 
     /// Tests the generation of a text report from scanned Swift files.

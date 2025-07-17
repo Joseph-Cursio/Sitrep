@@ -74,7 +74,7 @@ class FileVisitor: SyntaxVisitor {
 
     /// Triggered on exiting a single enum case
     override func visitPost(_ node: EnumCaseElementSyntax) {
-        current?.cases.append(node.identifier.text)
+        current?.swiftSourceEnumCases.append(node.identifier.text)
     }
 
     /// Triggered on entering an extension
@@ -180,7 +180,7 @@ class FileVisitor: SyntaxVisitor {
 
     /// Triggered on entering an identifer pattern – the part of a variable that contains its name
     override func visit(_ node: IdentifierPatternSyntax) -> SyntaxVisitorContinueKind {
-        current?.variables.append(node.identifier.text)
+        current?.swiftSourceVariables.append(node.identifier.text)
         return .visitChildren
     }
 
