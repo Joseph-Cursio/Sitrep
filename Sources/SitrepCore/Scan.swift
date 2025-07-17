@@ -157,8 +157,8 @@ public struct Scan {
         var allTypesByName = [String: SwiftSourceType]()
 
         for file in scannedFiles {
-            // order all our types by what they are
-            for item in file.results.rootNode.types {
+            // order all our swiftSourceTypes by what they are
+            for item in file.results.rootNode.swiftSourceTypes {
                 let name = item.name
                 let typeLength = item.strippedBody.lines.count
 

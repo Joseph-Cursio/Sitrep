@@ -18,7 +18,7 @@ import Foundation
 /// - Properties:
 ///   - parent: A weak reference to the parent `Node`, allowing navigation up the node tree.
 ///   - variables: An array containing the names of all variables defined within this node.
-///   - types: An array of `SwiftSourceType` instances representing all types defined inside this node.
+///   - swiftSourceTypes: An array of `SwiftSourceType` instances representing all types defined inside this node.
 ///   - functions: An array of `SwiftSourceFunction` instances representing all methods defined inside this node.
 ///   - cases: An array containing the names of all enum cases defined within this node.
 ///
@@ -29,7 +29,7 @@ import Foundation
 class Node: Encodable {
     /// The keys we need to write for debug output
     private enum CodingKeys: CodingKey {
-        case cases, functions, types, variables
+        case cases, functions, swiftSourceTypes, variables
     }
 
     /// The parent of this node, so we can navigate back up the tree
@@ -39,7 +39,7 @@ class Node: Encodable {
     var variables = [String]()
 
     /// All the types defined inside this node
-    var types = [SwiftSourceType]()
+    var swiftSourceTypes = [SwiftSourceType]()
 
     /// All the methods defined inside this node
     var functions = [SwiftSourceFunction]()

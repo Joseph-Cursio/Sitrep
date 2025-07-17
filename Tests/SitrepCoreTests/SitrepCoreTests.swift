@@ -53,9 +53,9 @@ final class SitrepCoreTests: XCTestCase {
     func testClassDetection() throws {
         let file = try VisitedFile(sourceCode: testClass)
 
-        XCTAssertEqual(file.results.rootNode.types.count, 1)
+        XCTAssertEqual(file.results.rootNode.swiftSourceTypes.count, 1)
 
-        if let testObject = file.results.rootNode.types.first {
+        if let testObject = file.results.rootNode.swiftSourceTypes.first {
             XCTAssertEqual(testObject.type, .class)
             XCTAssertEqual(testObject.name, "ViewController")
             XCTAssertEqual(testObject.inheritance.first, "UIViewController")
@@ -75,9 +75,9 @@ final class SitrepCoreTests: XCTestCase {
     func testStructDetection() throws {
         let file = try VisitedFile(sourceCode: testStruct)
 
-        XCTAssertEqual(file.results.rootNode.types.count, 1)
+        XCTAssertEqual(file.results.rootNode.swiftSourceTypes.count, 1)
 
-        if let testObject = file.results.rootNode.types.first {
+        if let testObject = file.results.rootNode.swiftSourceTypes.first {
             XCTAssertEqual(testObject.type, .struct)
             XCTAssertEqual(testObject.name, "ContentView")
             XCTAssertEqual(testObject.inheritance.first, "View")
@@ -102,9 +102,9 @@ final class SitrepCoreTests: XCTestCase {
     func testEnumDetection() throws {
         let file = try VisitedFile(sourceCode: testEnum)
 
-        XCTAssertEqual(file.results.rootNode.types.count, 1)
+        XCTAssertEqual(file.results.rootNode.swiftSourceTypes.count, 1)
 
-        if let testObject = file.results.rootNode.types.first {
+        if let testObject = file.results.rootNode.swiftSourceTypes.first {
             XCTAssertEqual(testObject.type, .enum)
             XCTAssertEqual(testObject.name, "Direction")
             XCTAssertEqual(testObject.inheritance.first, "CaseIterable")
@@ -126,9 +126,9 @@ final class SitrepCoreTests: XCTestCase {
     func testProtocolDetection() throws {
         let file = try VisitedFile(sourceCode: testProtocol)
 
-        XCTAssertEqual(file.results.rootNode.types.count, 1)
+        XCTAssertEqual(file.results.rootNode.swiftSourceTypes.count, 1)
 
-        if let testObject = file.results.rootNode.types.first {
+        if let testObject = file.results.rootNode.swiftSourceTypes.first {
             XCTAssertEqual(testObject.type, .protocol)
             XCTAssertEqual(testObject.name, "Testing")
             XCTAssertEqual(testObject.inheritance.first, "Codable")
@@ -148,9 +148,9 @@ final class SitrepCoreTests: XCTestCase {
     func testExtensionDetection() throws {
         let file = try VisitedFile(sourceCode: testExtension)
 
-        XCTAssertEqual(file.results.rootNode.types.count, 1)
+        XCTAssertEqual(file.results.rootNode.swiftSourceTypes.count, 1)
 
-        if let testObject = file.results.rootNode.types.first {
+        if let testObject = file.results.rootNode.swiftSourceTypes.first {
             XCTAssertEqual(testObject.type, .extension)
             XCTAssertEqual(testObject.name, "User")
             XCTAssertEqual(testObject.inheritance.first, "Codable")
@@ -319,7 +319,7 @@ final class SitrepCoreTests: XCTestCase {
     /// 1. Loads an input Swift file named "class.swift" from the test Inputs directory.
     /// 2. Parses the file into a `VisitedFile` instance representing the Swift source.
     /// 3. Calls `debugPrint()` on the `VisitedFile` instance to generate a JSON representation of the parsed file.
-    /// 4. Asserts that the resulting JSON string is exactly 2113 characters long.
+    /// 4. Asserts that the resulting JSON string is exactly 2157 characters long.
     ///
     /// The test will fail if the encoded JSON string does not match the expected character count,
     /// indicating a change in encoding logic, the test file contents, or the debug formatting of the `File`.
@@ -327,7 +327,7 @@ final class SitrepCoreTests: XCTestCase {
         let input = try getInput("class.swift")
         let file = try VisitedFile(url: input)
         let json = try file.debugPrint()
-        XCTAssertEqual(json.count, 2113)
+        XCTAssertEqual(json.count, 2157)
     }
 
     /// Tests the generation of a text report from scanned Swift files.

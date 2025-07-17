@@ -366,7 +366,7 @@ class FileVisitor: SyntaxVisitor {
         let newObject = SwiftSourceType(type: type, name: name, inheritance: inheritanceClause, comments: comments(for: node._syntaxNode), body: nodeBody, strippedBody: nodeBodyStripped)
 
         newObject.parent = current
-        current?.types.append(newObject)
+        current?.swiftSourceTypes.append(newObject)
         current = newObject
     }
 
@@ -397,7 +397,7 @@ class FileVisitor: SyntaxVisitor {
 /// It ensures that conforming syntax nodes expose common properties and methods needed for structured analysis,
 /// such as retrieving the inheritance clause, a displayable name, and the ability to access or modify leading trivia.
 /// 
-/// Conforming types must provide:
+/// Conforming swiftSourceTypes must provide:
 /// - `inheritanceClause`: The type's inheritance or protocol conformance details, if any.
 /// - `name`: The identifier or descriptive name of the type declaration.
 /// - `leadingTrivia`: Access to the trivia (such as comments or whitespace) that precedes the declaration.
