@@ -34,7 +34,7 @@ class FileVisitor: SyntaxVisitor {
     var rootNode = SwiftSourceNode()
 
     /// All global comments from this file
-    var comments = [Comment]()
+    var comments = [SwiftSourceComment]()
 
     /// An array of the imports this file uses
     var imports = [String]()
@@ -299,23 +299,23 @@ class FileVisitor: SyntaxVisitor {
         current = current?.parent
     }
 
-    /// Converts a single `TriviaPiece` (from SwiftSyntax's trivia model) into a `Comment` object if the trivia
+    /// Converts a single `TriviaPiece` (from SwiftSyntax's trivia model) into a `SwiftSourceComment` object if the trivia
     /// represents a Swift comment, or returns `nil` otherwise.
     ///
     /// This method checks the kind of the supplied trivia piece. If the trivia is a line comment (`// ...`)
-    /// or block comment (`/* ... */`), it creates a `Comment` of type `.regular`. If the trivia is a
-    /// documentation line (`/// ...`) or documentation block comment (`/** ... */`), it creates a `Comment`
+    /// or block comment (`/* ... */`), it creates a `SwiftSourceComment` of type `.regular`. If the trivia is a
+    /// documentation line (`/// ...`) or documentation block comment (`/** ... */`), it creates a `SwiftSourceComment`
     /// of type `.documentation`. Any other trivia (such as whitespace, newlines, or other non-comment trivia)
     /// is ignored and results in `nil`.
     ///
     /// - Parameter trivia: A `TriviaPiece` instance representing a single element of trivia (such as a comment, whitespace, or newline).
-    /// - Returns: A `Comment` object if the trivia represents a regular or documentation comment, or `nil` for other trivia types.
-    func extractComments(from trivia: TriviaPiece) -> Comment? {
+    /// - Returns: A `SwiftSourceComment` object if the trivia represents a regular or documentation comment, or `nil` for other trivia types.
+    func extractComments(from trivia: TriviaPiece) -> SwiftSourceComment? {
         switch trivia {
         case .lineComment(let text), .blockComment(let text):
-            return Comment(type: .regular, text: text)
+            return SwiftSourceComment(type: .regular, text: text)
         case .docLineComment(let text), .docBlockComment(let text):
-            return Comment(type: .documentation, text: text)
+            return SwiftSourceComment(type: .documentation, text: text)
         default:
             return nil
         }
@@ -375,14 +375,14 @@ class FileVisitor: SyntaxVisitor {
     /// This method examines the provided syntax node's leading trivia and gathers any comments present,
     /// including both regular comments (line and block comments) and documentation comments
     /// (doc line and block comments). Non-comment trivia (such as whitespace or newlines) is ignored.
-    /// Each comment is converted into a `Comment` instance, preserving its type and text content,
+    /// Each comment is converted into a `SwiftSourceComment` instance, preserving its type and text content,
     /// and all found comments are returned as an array.
     ///
     /// - Parameter node: The Swift syntax node whose leading trivia should be scanned for comments.
-    /// - Returns: An array of `Comment` objects, each representing a comment found in the node's leading trivia.
+    /// - Returns: An array of `SwiftSourceComment` objects, each representing a comment found in the node's leading trivia.
     ///   The array will be empty if no comments are present.
-    func comments(for node: Syntax) -> [Comment] {
-        var comments = [Comment]()
+    func comments(for node: Syntax) -> [SwiftSourceComment] {
+        var comments = [SwiftSourceComment]()
 
         if let extractedComments = node.leadingTrivia?.compactMap(extractComments) {
             comments = extractedComments

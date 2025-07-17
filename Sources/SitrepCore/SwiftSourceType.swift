@@ -43,7 +43,7 @@ class SwiftSourceType: SwiftSourceNode {
     let inheritance: [String]
 
     /// An array of comments that describe this type
-    let comments: [Comment]
+    let comments: [SwiftSourceComment]
 
     /// The raw source code for this type
     let body: String
@@ -52,7 +52,7 @@ class SwiftSourceType: SwiftSourceNode {
     let strippedBody: String
 
     /// Creates an instance of SwiftSourceType
-    init(type: ObjectType, name: String, inheritance: [String], comments: [Comment], body: String, strippedBody: String) {
+    init(type: ObjectType, name: String, inheritance: [String], comments: [SwiftSourceComment], body: String, strippedBody: String) {
         self.type = type
         self.name = name
         self.inheritance = inheritance
