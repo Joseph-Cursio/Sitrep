@@ -31,7 +31,7 @@ import SwiftSyntax
 /// like metrics collection, code review automation, or documentation generation.
 class FileVisitor: SyntaxVisitor {
     /// The top level of our tree, the file itself
-    var rootNode = Node()
+    var rootNode = SwiftSourceNode()
 
     /// All global comments from this file
     var comments = [Comment]()
@@ -46,7 +46,7 @@ class FileVisitor: SyntaxVisitor {
     var strippedBody = ""
 
     /// The node that is currently active, such as a class or  function.
-    lazy var current: Node? = {
+    lazy var current: SwiftSourceNode? = {
         rootNode
     }()
 

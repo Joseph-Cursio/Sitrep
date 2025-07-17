@@ -29,7 +29,7 @@ import Foundation
 /// - Usage:
 ///   Use `SwiftSourceFunction` to represent individual function or method declarations discovered during source analysis.
 ///   Properties can be accessed to inspect individual aspects of a function's declaration.
-class SwiftSourceFunction: Node {
+class SwiftSourceFunction: SwiftSourceNode {
 
     /// Describes the error propagation behavior of a function or method.
     ///

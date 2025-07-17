@@ -22,7 +22,7 @@
 import Foundation
 
 /// One data type from our code, with a very loose definition of "type"
-class SwiftSourceType: Node {
+class SwiftSourceType: SwiftSourceNode {
     /// All the data we want to be able to write out for debugging purposes
     private enum CodingKeys: CodingKey {
         case name, type, inheritance, comments, body, strippedBody
@@ -63,7 +63,7 @@ class SwiftSourceType: Node {
 
     /// Encodes the properties of this `SwiftSourceType` instance into the given encoder.
     ///
-    /// This method first calls `super.encode(to:)` to encode any properties from the superclass (`Node`),
+    /// This method first calls `super.encode(to:)` to encode any properties from the superclass (`SwiftSourceNode`),
     /// then encodes the `name`, `type`, `inheritance`, `comments`, `body`, and `strippedBody` properties
     /// into the provided keyed encoding container using the keys defined in `CodingKeys`.
     ///
