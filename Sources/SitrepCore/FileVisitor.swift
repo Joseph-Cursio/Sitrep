@@ -167,7 +167,7 @@ class FileVisitor: SyntaxVisitor {
 
         // Move one level deeper in our tree
         newObject.parent = current
-        current?.functions.append(newObject)
+        current?.swiftSourceFunctions.append(newObject)
         current = newObject
 
         return .visitChildren

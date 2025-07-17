@@ -319,7 +319,9 @@ final class SitrepCoreTests: XCTestCase {
     /// 1. Loads an input Swift file named "class.swift" from the test Inputs directory.
     /// 2. Parses the file into a `VisitedFile` instance representing the Swift source.
     /// 3. Calls `debugPrint()` on the `VisitedFile` instance to generate a JSON representation of the parsed file.
-    /// 4. Asserts that the resulting JSON string is exactly 2157 characters long.
+    ///
+    /// 4. Asserts that the resulting JSON string is exactly 2201 characters long.
+    /// jdc says the character count changed because I've renamed some variables
     ///
     /// The test will fail if the encoded JSON string does not match the expected character count,
     /// indicating a change in encoding logic, the test file contents, or the debug formatting of the `File`.
@@ -327,7 +329,7 @@ final class SitrepCoreTests: XCTestCase {
         let input = try getInput("class.swift")
         let file = try VisitedFile(url: input)
         let json = try file.debugPrint()
-        XCTAssertEqual(json.count, 2157)
+        XCTAssertEqual(json.count, 2201)
     }
 
     /// Tests the generation of a text report from scanned Swift files.
