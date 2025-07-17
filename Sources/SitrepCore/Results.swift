@@ -16,7 +16,7 @@ import Foundation
 /// enabling summary statistics and further processing.
 /// 
 /// - Properties:
-///   - files: An array containing all the `File` objects detected by this scan.
+///   - files: An array containing all the `VisitedFile` objects detected by this scan.
 ///   - classes: An array containing all the classes detected across all scanned files as `Type` objects.
 ///   - structs: An array containing all the structs detected across all scanned files as `Type` objects.
 ///   - enums: An array containing all the enums detected across all scanned files as `Type` objects.
@@ -26,7 +26,7 @@ import Foundation
 ///   - totalCode: A concatenated string containing all source code from all files scanned.
 ///   - totalStrippedCode: A concatenated string containing all source code from all files, with comments and whitespace removed.
 ///   - longestFileLength: The number of lines in the longest file scanned.
-///   - longestFile: The `File` object representing the longest file scanned, if any.
+///   - longestFile: The `VisitedFile` object representing the longest file scanned, if any.
 ///   - longestTypeLength: The number of lines in the longest type declaration found across all files.
 ///   - longestType: The `Type` object representing the longest type declaration found, if any.
 ///   - functionCount: The total number of functions detected across all files.
@@ -38,7 +38,7 @@ import Foundation
 ///   - swiftUIViewCount: The number of structs that conform to the `View` protocol (typically representing SwiftUI views).
 public struct Results {
     /// All the files detected by this scan
-    var files: [File]
+    var files: [VisitedFile]
 
     /// All the classes detected across all files
     var classes = [Type]()
@@ -67,8 +67,8 @@ public struct Results {
     /// The number of lines in the longest file
     var longestFileLength = 0
 
-    /// The File object storing the longest file that was scanned
-    var longestFile: File?
+    /// The VisitedFile object storing the longest file that was scanned
+    var longestFile: VisitedFile?
 
     /// The nmber of lines in the longest type
     var longestTypeLength = 0

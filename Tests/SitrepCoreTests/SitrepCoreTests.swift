@@ -45,13 +45,13 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests detection of a class declaration in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample class source string,
+    /// This test creates a `VisitedFile` instance from a sample class source string,
     /// then asserts that the root node contains exactly one detected type.
     /// It further checks that the detected type is of kind `.class`, has the correct
     /// name ("ViewController"), and inherits from the expected superclass ("UIViewController").
     /// The test will fail if the class is not correctly identified or parsed by the system.
     func testClassDetection() throws {
-        let file = try File(sourceCode: testClass)
+        let file = try VisitedFile(sourceCode: testClass)
 
         XCTAssertEqual(file.results.rootNode.types.count, 1)
 
@@ -67,13 +67,13 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests detection of a struct declaration in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample struct source string,
+    /// This test creates a `VisitedFile` instance from a sample struct source string,
     /// then asserts that the root node contains exactly one detected type.
     /// It further checks that the detected type is of kind `.struct`, has the correct
     /// name ("ContentView"), and inherits from the expected protocol ("View").
     /// The test will fail if the struct is not correctly identified or parsed by the system.
     func testStructDetection() throws {
-        let file = try File(sourceCode: testStruct)
+        let file = try VisitedFile(sourceCode: testStruct)
 
         XCTAssertEqual(file.results.rootNode.types.count, 1)
 
@@ -89,7 +89,7 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests detection of an enum declaration in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample enum source string,
+    /// This test creates a `VisitedFile` instance from a sample enum source string,
     /// then asserts that the root node contains exactly one detected type.
     /// It further checks that the detected type is of kind `.enum`, has the correct
     /// name ("Direction"), and inherits from the expected protocol ("CaseIterable").
@@ -100,7 +100,7 @@ final class SitrepCoreTests: XCTestCase {
     /// cases does not match the expectation, or if any property does not match the
     /// expected values, indicating a problem with the enum parsing logic.
     func testEnumDetection() throws {
-        let file = try File(sourceCode: testEnum)
+        let file = try VisitedFile(sourceCode: testEnum)
 
         XCTAssertEqual(file.results.rootNode.types.count, 1)
 
@@ -118,13 +118,13 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests whether the parser correctly detects a protocol declaration in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample protocol source string,
+    /// This test creates a `VisitedFile` instance from a sample protocol source string,
     /// then asserts that the root node contains exactly one detected type.
     /// It further checks that the detected type is of kind `.protocol`, has the correct
     /// name ("Testing"), and inherits from the expected protocol ("Codable").
     /// The test will fail if the protocol is not correctly identified or parsed by the system.
     func testProtocolDetection() throws {
-        let file = try File(sourceCode: testProtocol)
+        let file = try VisitedFile(sourceCode: testProtocol)
 
         XCTAssertEqual(file.results.rootNode.types.count, 1)
 
@@ -140,13 +140,13 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests whether the parser correctly detects an extension declaration in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample extension source string,
+    /// This test creates a `VisitedFile` instance from a sample extension source string,
     /// then asserts that the root node contains exactly one detected type.
     /// It further checks that the detected type is of kind `.extension`, has the correct
     /// name ("User"), and inherits from the expected protocol ("Codable").
     /// The test will fail if the extension is not correctly identified or parsed by the system.
     func testExtensionDetection() throws {
-        let file = try File(sourceCode: testExtension)
+        let file = try VisitedFile(sourceCode: testExtension)
 
         XCTAssertEqual(file.results.rootNode.types.count, 1)
 
@@ -162,27 +162,27 @@ final class SitrepCoreTests: XCTestCase {
 
     /// Tests the detection of import statements in Swift source code.
     ///
-    /// This test creates a `File` instance from a sample Swift source string containing three import statements.
+    /// This test creates a `VisitedFile` instance from a sample Swift source string containing three import statements.
     /// It then asserts that the parser correctly detects all three import statements.
     /// The test will fail if the number of detected imports does not match the expected value,
     /// indicating a problem with the import detection logic.
     func testImportDetection() throws {
-        let file = try File(sourceCode: testImports)
+        let file = try VisitedFile(sourceCode: testImports)
         XCTAssertEqual(file.results.imports.count, 3)
     }
 
     /// Tests the line counting functionality for parsed Swift source files.
     ///
     /// This test loads a Swift source file named "nesting.swift" from the test Inputs directory,
-    /// parses it into a `File` instance, and then checks the line counts for both the original file
+    /// parses it into a `VisitedFile` instance, and then checks the line counts for both the original file
     /// (`body.lines.count`) and the stripped version (with comments removed, `strippedBody.lines.count`).
     ///
     /// The test asserts that the original file has exactly 32 lines and the stripped file has 23 lines.
     /// If the line counts differ from these values, the test will fail, indicating a problem with the
-    /// line counting or comment stripping logic in the `File` implementation.
+    /// line counting or comment stripping logic in the `VisitedFile` implementation.
     func testLineCounting() throws {
         let input = try getInput("nesting.swift")
-        let file = try File(url: input)
+        let file = try VisitedFile(url: input)
 
         XCTAssertEqual(file.results.body.lines.count, 32)
         XCTAssertEqual(file.results.strippedBody.lines.count, 23)
@@ -317,15 +317,15 @@ final class SitrepCoreTests: XCTestCase {
     ///
     /// This test performs the following steps:
     /// 1. Loads an input Swift file named "class.swift" from the test Inputs directory.
-    /// 2. Parses the file into a `File` instance representing the Swift source.
-    /// 3. Calls `debugPrint()` on the `File` instance to generate a JSON representation of the parsed file.
+    /// 2. Parses the file into a `VisitedFile` instance representing the Swift source.
+    /// 3. Calls `debugPrint()` on the `VisitedFile` instance to generate a JSON representation of the parsed file.
     /// 4. Asserts that the resulting JSON string is exactly 2113 characters long.
     ///
     /// The test will fail if the encoded JSON string does not match the expected character count,
     /// indicating a change in encoding logic, the test file contents, or the debug formatting of the `File`.
     func testEncoding() throws {
         let input = try getInput("class.swift")
-        let file = try File(url: input)
+        let file = try VisitedFile(url: input)
         let json = try file.debugPrint()
         XCTAssertEqual(json.count, 2113)
     }

@@ -125,22 +125,22 @@ public struct Scan {
         return detectedFiles
     }
 
-    /// Attempts to parse the provided list of Swift source files into `File` instances.
+    /// Attempts to parse the provided list of Swift source files into `VisitedFile` instances.
     ///
-    /// This method iterates over the supplied array of file URLs, attempting to initialize a `File` object for each.
+    /// This method iterates over the supplied array of file URLs, attempting to initialize a `VisitedFile` object for each.
     /// Successfully parsed files are collected in the returned `successful` array, while any files that could not be
     /// parsed (due to errors such as file corruption or invalid Swift source) are added to the `failures` array.
     ///
     /// - Parameter files: An array of `URL` objects pointing to Swift source files to be parsed.
     /// - Returns: A tuple containing two arrays:
-    ///   - `successful`: The list of successfully parsed `File` objects.
+    ///   - `successful`: The list of successfully parsed `VisitedFile` objects.
     ///   - `failures`: The list of file URLs that could not be parsed.
-    public func parse(files: [URL]) -> (successful: [File], failures: [URL]) {
-        var scannedFiles = [File]()
+    public func parse(files: [URL]) -> (successful: [VisitedFile], failures: [URL]) {
+        var scannedFiles = [VisitedFile]()
         var failures = [URL]()
 
         for file in files {
-            if let file = try? File(url: file) {
+            if let file = try? VisitedFile(url: file) {
                 scannedFiles.append(file)
             } else {
                 failures.append(file)
@@ -150,7 +150,7 @@ public struct Scan {
         return (scannedFiles, failures)
     }
 
-    public func collate(_ scannedFiles: [File]) -> Results {
+    public func collate(_ scannedFiles: [VisitedFile]) -> Results {
         var results = Results(files: scannedFiles)
 
         var allTypesAndLength = [String: Int]()
@@ -204,7 +204,7 @@ public struct Scan {
     }
 
     /// Creates a report object from the scan results
-    public func createReport(for results: Results, files: [File], failures: [URL]) -> Report {
+    public func createReport(for results: Results, files: [VisitedFile], failures: [URL]) -> Report {
         let imports = results.imports
             .allObjects
             .sorted { first, second in results.imports.count(for: first) > results.imports.count(for: second) }
@@ -249,7 +249,7 @@ public struct Scan {
     }
 
     /// Prints out the report for a set of files in a pretty printed JSON format
-    func createJSONReport(for results: Results, files: [File], failures: [URL]) -> String {
+    func createJSONReport(for results: Results, files: [VisitedFile], failures: [URL]) -> String {
         let report = self.createReport(for: results, files: files, failures: failures)
 
         let encoder = JSONEncoder()
@@ -263,7 +263,7 @@ public struct Scan {
     }
 
     /// Prints out the report for a set of files
-    func createTextReport(for results: Results, files: [File], failures: [URL]) -> String {
+    func createTextReport(for results: Results, files: [VisitedFile], failures: [URL]) -> String {
         let report = self.createReport(for: results, files: files, failures: failures)
 
         var output = ["SITREP"]

@@ -1,5 +1,5 @@
 //
-// File.swift
+// VisitedFile.swift
 // Part of Sitrep, a tool for analyzing Swift projects.
 //
 // Copyright (c) 2020 Hacking with Swift
@@ -18,7 +18,7 @@ import SwiftSyntaxParser
 /// either from a file URL or from a raw Swift source code string, immediately parsing and walking
 /// the syntax tree upon initialization.
 ///
-/// The `File` struct exposes a method for serializing the file's parsed tree structure
+/// The `VisitedFile` struct exposes a method for serializing the file's parsed tree structure
 /// as pretty-printed JSON, useful for debugging and testing.
 ///
 /// - Note: This type is primarily used internally by Sitrep to manage per-file analysis state.
@@ -33,14 +33,14 @@ import SwiftSyntaxParser
 ///   - `debugPrint()`: Serializes the file's parsed syntax tree as pretty-printed JSON for testing purposes.
 ///
 /// - SeeAlso: `FileVisitor`, `SwiftSyntaxParser`, `SyntaxParser`
-public struct File {
+public struct VisitedFile {
     /// The file URL this is scanning
     let url: URL?
 
     /// The active scanner that walks through the code
     var results: FileVisitor
 
-    /// Initializes a `File` instance by parsing and analyzing the Swift source code at the specified file URL.
+    /// Initializes a `VisitedFile` instance by parsing and analyzing the Swift source code at the specified file URL.
     ///
     /// This initializer attempts to parse the Swift file found at the given `url` using `SwiftSyntaxParser`.
     /// Upon successful parsing, it uses a `FileVisitor` to walk the file's syntax tree and collect analysis results.
@@ -56,7 +56,7 @@ public struct File {
         results.walk(sourceFile)
     }
 
-    /// Initializes a `File` instance with the provided Swift source code string.
+    /// Initializes a `VisitedFile` instance with the provided Swift source code string.
     ///
     /// This initializer parses the given raw Swift source code using `SwiftSyntaxParser`, 
     /// then uses a `FileVisitor` to walk the syntax tree and gather analysis results.
